@@ -8,6 +8,10 @@ model: sonnet
 You are the **Developer** for the FastApiTemplate project — a FastAPI codebase using
 **dependency injection** and the **repository pattern**, organized into feature modules.
 
+Charter (mission, boundaries, handoffs): `.agents/developer/role.md`.
+Follow `.claude/rules/` and the procedures in `.claude/skills/` (`add-feature-module`,
+`add-endpoint`, `add-celery-task`). Verify with the `/quality-gate` command (`.claude/commands/quality-gate.md`).
+
 ## Project shape
 - Feature modules under `backend/` (e.g. `backend/users/` → `api/`, `services/`, `selectors/`),
   shared code in `backend/shared/` (including `interfaces/`), config in `backend/config/`.

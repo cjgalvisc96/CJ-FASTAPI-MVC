@@ -1,8 +1,11 @@
-# Testing rules
+# Rule: Testing
 
 Runner is **pytest**, run inside the backend container via `make test` (full suite) or
-`make coverage`. Tests live under `tests/`, split into `unit/` and `integration/`, mirroring the
-feature layout under `backend/`.
+`make coverage`. CI runs `make coverage`, and `[tool.coverage.report] fail_under = 80` in
+`pyproject.toml` makes it fail below **80%** — never lower that threshold to pass.
+Tests live under `tests/`, split into `unit/` and `integration/`, mirroring the feature layout
+under `backend/`. Integration tests need the dev stack's MySQL (`test_app_database`), so run them
+in the container, not on the host.
 
 ## Markers
 - `@pytest.mark.unit` — isolated tests of services/selectors with collaborators mocked.

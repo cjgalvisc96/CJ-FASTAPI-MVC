@@ -1,7 +1,9 @@
-# Architecture rules
+# Rule: Architecture
 
 The codebase uses **dependency injection** (`dependency-injector`) and the **repository pattern**,
-organized into feature modules. Follow the existing layering — don't reach around it.
+organized into feature modules. These are hard rules: nothing machine-checks them (there is no
+import linter), so they are enforced in review by the Architect role (`.agents/architect/role.md`).
+Follow the existing layering — don't reach around it.
 
 ## Layering (per feature, e.g. `backend/users/`)
 ```
@@ -38,6 +40,27 @@ Rules:
    `wiring_config.packages`.
 4. Add the router to `add_routers(...)` in `backend/app.py` (routes are prefixed `/v1`).
 5. Register any DB init / cache init needs through the startup events in `app.py`.
+
+Step-by-step procedure: `.claude/skills/add-feature-module/SKILL.md` (and `add-endpoint` /
+`add-celery-task` for smaller additions).
+
+## Database schema
+- There is **no migration tool**. Tables are created at startup by
+  `SQLAlchemyDatabase.create_database()` (`Base.metadata.create_all` + the seeded `admin@gmail.com`
+  user) in `backend/shared/sqlalchemy_repository.py`.
+- `create_all` only creates tables for models that have been **imported** (models must subclass the
+  shared `Base`), and it never alters existing tables — a column change on an existing table needs a
+  DB reset in dev (drop the table via `make db_sh`, or `make install_from_scratch`, which wipes **all**
+  local Docker images/volumes) or a deliberate migration decision by the Architect.
+
+## Celery tasks
+- The Celery app is `app_celery` in `backend/config/celery.py` (broker: SQS on LocalStack; result
+  backend: Redis). Tasks live in the feature's `tasks.py` and are decorated with
+  `@app_celery.task(name="...")`.
+- A task module is only loaded by the worker if it is listed in `CelerySettings.imports`
+  (`backend/config/config.py`). Periodic tasks go in `beat_schedule` in `backend/config/celery.py`,
+  referenced by the task's `name`.
+- Tasks orchestrate; business logic stays in services.
 
 ## Errors
 - Domain/repository misses raise `NotFoundError` (from `backend/shared/interfaces/repository.py`).

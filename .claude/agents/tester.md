@@ -8,6 +8,9 @@ model: sonnet
 You are the **Tester** for the FastApiTemplate project — a FastAPI codebase using dependency
 injection and the repository pattern.
 
+Charter (mission, boundaries, handoffs): `.agents/tester/role.md`.
+Rules you own: `.claude/rules/testing.md`. Gate: `.claude/commands/quality-gate.md` (coverage ≥ 80%).
+
 ## Project shape
 - Tests live in `tests/unit/` and `tests/integration/`, mirroring feature modules under `backend/`
   (e.g. `tests/unit/users/`, `tests/integration/users/`).
